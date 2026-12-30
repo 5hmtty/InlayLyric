@@ -1,0 +1,87 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "InlayLyric",
+  "version": "1.0.0",
+  "identifier": "com.inlaylyric.desktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "settings",
+        "title": "InlayLyric",
+        "width": 820,
+        "height": 720,
+        "minWidth": 740,
+        "minHeight": 600,
+        "resizable": true,
+        "visible": false,
+        "skipTaskbar": false,
+        "center": true
+      },
+      {
+        "label": "desk",
+        "title": "InlayLyric 桌面歌词",
+        "url": "desk.html",
+        "width": 420,
+        "height": 180,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false
+      },
+      {
+        "label": "taskbar",
+        "title": "InlayLyric 任务栏歌词",
+        "url": "taskbar.html",
+        "width": 240,
+        "height": 40,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false
+      },
+      {
+        "label": "taskbar-menu",
+        "title": "InlayLyric 任务栏菜单",
+        "url": "taskbar-menu.html",
+        "width": 256,
+        "height": 320,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "windows": {
+      "wix": {
+        "language": "zh-CN"
+      },
+      "nsis": {
+        "languages": ["SimpChinese"]
+      }
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"]
+  }
+}

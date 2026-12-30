@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InlayLyric 桌面歌词</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="desk.css" />
+</head>
+<body>
+  <div id="wrap" class="wrap">
+    <div id="tools" class="tools">
+      <button class="tool-chip look-chip" data-act="style" title="换一种样式">
+        <span id="styleDot" class="dot"></span>
+        <span id="styleName">深色胶囊</span>
+      </button>
+      <span class="rule"></span>
+      <button class="tool-btn" data-act="smaller" title="歌词字号减小"><span class="glyph small">A</span></button>
+      <button class="tool-btn" data-act="larger" title="歌词字号增大"><span class="glyph large">A</span></button>
+      <button class="tool-btn" data-act="vertical" id="btnVertical" title="竖排显示"><span class="glyph">竖</span></button>
+      <button class="tool-btn" data-act="more" title="更多选项"><span class="glyph more">⋯</span></button>
+      <span class="rule"></span>
+      <button class="tool-btn" data-act="lock" title="锁定桌面歌词"><span class="glyph lock">🔒</span></button>
+      <button class="tool-btn danger" data-act="close" title="关闭桌面歌词"><span class="glyph">✕</span></button>
+    </div>
+    <div id="stage" class="stage">
+      <div id="body" class="body">
+        <div id="now" class="now"></div>
+      </div>
+    </div>
+  </div>
+  <script src="desk.js"></script>
+</body>
+</html>

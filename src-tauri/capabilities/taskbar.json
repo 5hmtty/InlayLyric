@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "taskbar",
+  "description": "任务栏歌词条窗口权限",
+  "windows": ["taskbar", "taskbar-menu"],
+  "permissions": ["core:default"]
+}

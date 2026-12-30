@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InlayLyric</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="nav" aria-label="设置导航">
+      <div class="nav-brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="13" y="20" width="38" height="10" rx="5" fill="#FAF9F6" />
+            <rect x="13" y="35" width="25" height="9" rx="4.5" fill="#FAF9F6" fill-opacity="0.34" />
+            <circle cx="46.5" cy="39.5" r="4.5" fill="#FAF9F6" fill-opacity="0.72" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>InlayLyric</h1>
+          <p>任务栏与桌面歌词</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="设置分类">
+        <button class="tab-btn active" data-tab="display" role="tab" aria-selected="true" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.75" y="3.75" width="14.5" height="9.75" rx="1.75" />
+            <path d="M7.25 16.75h5.5M10 13.5v3.25" />
+            <path d="M6.25 7.25h4.5M6.25 9.75h7.5" />
+          </svg>
+          <span>展示</span>
+        </button>
+        <button class="tab-btn" data-tab="source" role="tab" aria-selected="false" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 14.5V5.2l7-1.6v9.1" />
+            <circle cx="5.8" cy="14.6" r="2.2" />
+            <circle cx="12.8" cy="13" r="2.2" />
+          </svg>
+          <span>来源</span>
+        </button>
+        <button class="tab-btn" data-tab="general" role="tab" aria-selected="false" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.6" />
+            <path d="M10 2.75v1.6M10 15.65v1.6M2.75 10h1.6M15.65 10h1.6M4.87 4.87l1.13 1.13M14 14l1.13 1.13M15.13 4.87 14 6M6 14l-1.13 1.13" />
+          </svg>
+          <span>常规</span>
+        </button>
+      </nav>
+
+      <div class="nav-foot">
+        <div id="statusPill" class="pill pill-idle">检测中…</div>
+      </div>
+    </aside>
+
+    <div class="pane">
+      <main>
+        <!-- ==================== 展示 ==================== -->
+        <section class="tab-panel" data-panel="display" role="tabpanel">
+          <div class="page-head">
+            <h2 class="page-title">展示</h2>
+            <div class="subtabs" id="displaySubtabs" role="tablist" aria-label="展示方式">
+              <button class="subtab active" data-subtab="taskbar" role="tab" aria-selected="true" type="button">任务栏歌词</button>
+              <button class="subtab" data-subtab="desk" role="tab" aria-selected="false" type="button">桌面歌词</button>
+            </div>
+          </div>
+
+          <!-- 任务栏歌词子页 -->
+          <div class="subpanel" data-subpanel="taskbar">
+            <section class="card preview-card" id="taskbarPreviewCard">
+              <div class="preview-bar">
+                <span class="preview-label">实时预览</span>
+                <div class="preview-stage-switch" role="group" aria-label="模拟任务栏底色">
+                  <button id="previewStageLight" class="stage-btn active" type="button">浅色任务栏</button>
+                  <button id="previewStageDark" class="stage-btn" type="button">深色任务栏</button>
+                </div>
+              </div>
+              <div id="previewStage" class="preview-stage stage-light">
+                <div id="livePreviewPill" class="preview-pill pill-ceramic" data-base="opt">
+                  <span id="livePreviewCover" class="preview-cover" aria-hidden="true">♪</span>
+                  <span id="livePreviewText" class="preview-text">风吹过夏夜的街角，歌声慢慢靠近</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="taskbarCard">
+              <h3 class="card-title">核心外观</h3>
+
+              <label class="row row-toggle">
+                <span class="row-text">
+                  <span class="row-title">显示任务栏歌词条</span>
+                  <span class="row-desc">在 Windows 任务栏上显示单行歌词</span>
+                </span>
+                <span class="toggle">
+                  <input type="checkbox" id="taskbar_lyrics" />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">主题</div>
+                  <div class="row-desc">选择任务栏胶囊材质，右键菜单同步跟随</div>
+                </div>
+                <div class="row-control">
+                  <div class="seg" role="radiogroup" aria-label="主题">
+                    <label class="seg-item"><input type="radio" name="taskbar_style" value="glass" /><span>黑色玻璃</span></label>
+                    <label class="seg-item"><input type="radio" name="taskbar_style" value="ceramic" /><span>温润白瓷</span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">位置</div>
+                  <div class="row-desc">歌词条在任务栏上的停靠位置</div>
+                </div>
+                <div class="row-control">
+                  <select id="taskbar_pos" aria-label="位置">
+                    <option value="left">靠左</option>
+                    <option value="center">居中</option>
+                    <option value="before_icons">图标区左侧</option>
+                    <option value="after_icons">图标区右侧</option>
+                    <option value="right">靠右</option>
+                    <option value="custom">自定义位置</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row row-stack hidden" id="taskbarCustomRow">
+                <div class="row-head">
+                  <div class="row-text">
+                    <div class="row-title">自定义位置</div>
+                    <div class="row-desc">在任务栏可移动范围内调整比例</div>
+                  </div>
+                  <b id="taskbarCustomLabel" class="value-badge">50%</b>
+                </div>
+                <input id="taskbar_custom_ratio" type="range" min="0" max="100" step="1" aria-label="自定义位置" />
+              </div>
+
+              <div class="slider-grid">
+                <div class="row row-stack slider-cell">
+                  <div class="row-head">
+                    <div class="row-text">
+                      <div class="row-title">高度</div>
+                      <div class="row-desc">胶囊高度档位</div>
+                    </div>
+                    <b id="taskbarHeightLabel" class="value-badge">标准</b>
+                  </div>
+                  <input id="taskbar_height" type="range" min="0" max="4" step="1" aria-label="高度" />
+                </div>
+
+                <div class="row row-stack slider-cell">
+                  <div class="row-head">
+                    <div class="row-text">
+                      <div class="row-title">宽度</div>
+                      <div class="row-desc">胶囊宽度档位</div>
+                    </div>
+                    <b id="taskbarWidthLabel" class="value-badge">标准</b>
+                  </div>
+                  <input id="taskbar_width" type="range" min="0" max="4" step="1" aria-label="宽度" />
+                </div>
+              </div>
+
+              <label class="row row-toggle">
+                <span class="row-text">
+                  <span class="row-title">显示封面图标</span>
+                  <span class="row-desc">歌词左侧显示歌曲封面</span>
+                </span>
+                <span class="toggle">
+                  <input type="checkbox" id="taskbar_show_icon" />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+
+              <details class="expander">
+                <summary class="row expander-head">
+                  <span class="row-text">
+                    <span class="row-title">字体、动效与精细调节</span>
+                    <span class="row-desc">质感、字色、字体、换行动效、字号比例、不透明度与歌词偏移</span>
+                  </span>
+                  <span class="chevron" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.25 8 10.25l4-4" /></svg>
+                  </span>
+                </summary>
+                <div class="expander-body expander-rows">
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">垂直对齐</div>
+                      <div class="row-desc">贴近图标区时可对齐图标中线，靠边放置时居中更平衡</div>
+                    </div>
+                    <div class="row-control">
+                      <div class="seg" role="radiogroup" aria-label="垂直对齐">
+                        <label class="seg-item"><input type="radio" name="taskbar_valign" value="center" /><span>任务栏居中</span></label>
+                        <label class="seg-item"><input type="radio" name="taskbar_valign" value="icons" /><span>对齐图标</span></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">质感</div>
+                      <div class="row-desc">平面或立体的材质观感</div>
+                    </div>
+                    <div class="row-control">
+                      <div class="seg" role="radiogroup" aria-label="质感">
+                        <label class="seg-item"><input type="radio" name="taskbar_texture" value="flat" /><span>平面</span></label>
+                        <label class="seg-item"><input type="radio" name="taskbar_texture" value="raised" /><span>立体</span></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <label class="row row-toggle sub-row">
+                    <span class="row-text">
+                      <span class="row-title">歌词居中</span>
+                      <span class="row-desc">单行歌词在胶囊内居中显示</span>
+                    </span>
+                    <span class="toggle">
+                      <input type="checkbox" id="taskbar_text_center" />
+                      <span class="toggle-track"></span>
+                    </span>
+                  </label>
+
+                  <div class="row row-stack sub-row" id="taskbarTextColorRow">
+                    <div class="row-head">
+                      <div class="row-text">
+                        <div class="row-title">字色</div>
+                        <div class="row-desc">选择预设颜色，或在末端自定义颜色</div>
+                      </div>
+                    </div>
+                    <div class="swatch-row">
+                      <div class="swatches" id="glassTextSwatches" data-theme="glass"></div>
+                      <div class="swatches hidden" id="ceramicTextSwatches" data-theme="ceramic"></div>
+                    </div>
+                  </div>
+
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">换行动效</div>
+                      <div class="row-desc">切换到下一句时的过渡动画</div>
+                    </div>
+                    <div class="row-control">
+                      <div class="seg" role="radiogroup" aria-label="换行动效">
+                        <label class="seg-item"><input type="radio" name="taskbar_motion" value="slide" /><span>横向推入</span></label>
+                        <label class="seg-item"><input type="radio" name="taskbar_motion" value="rise" /><span>轻微上浮</span></label>
+                        <label class="seg-item"><input type="radio" name="taskbar_motion" value="fade" /><span>淡入淡出</span></label>
+                        <label class="seg-item"><input type="radio" name="taskbar_motion" value="none" /><span>无动画</span></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">字体</div>
+                      <div class="row-desc">任务栏歌词显示使用的字体</div>
+                    </div>
+                    <div class="row-control">
+                      <select id="taskbar_font_family" aria-label="字体"></select>
+                    </div>
+                  </div>
+
+                  <div class="slider-grid sub-grid">
+                    <div class="row row-stack slider-cell sub-row">
+                      <div class="row-head">
+                        <div class="row-text">
+                          <div class="row-title">字号</div>
+                          <div class="row-desc">占胶囊高度比例</div>
+                        </div>
+                        <b id="taskbarFontPctLabel" class="value-badge">标准</b>
+                      </div>
+                      <input id="taskbar_font_pct" type="range" min="0" max="4" step="1" aria-label="字号" />
+                    </div>
+
+                    <div class="row row-stack slider-cell sub-row">
+                      <div class="row-head">
+                        <div class="row-text">
+                          <div class="row-title">不透明度</div>
+                          <div class="row-desc">胶囊背景透明度</div>
+                        </div>
+                        <b id="taskbarOpacityLabel" class="value-badge">100%</b>
+                      </div>
+                      <input id="taskbar_opacity" type="range" min="0.4" max="1" step="0.05" aria-label="不透明度" />
+                    </div>
+                  </div>
+
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">歌词提前量</div>
+                      <div class="row-desc">正值让歌词更早出现，负值延后</div>
+                    </div>
+                    <div class="row-control">
+                      <div class="textbox-suffix">
+                        <input id="offset_ms" type="number" step="100" class="num" aria-label="提前量（毫秒）" />
+                        <span>ms</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </section>
+          </div>
+
+          <!-- 桌面歌词子页 -->
+          <div class="subpanel hidden" data-subpanel="desk">
+            <section class="card" id="deskCard">
+              <div class="card-head">
+                <h3 class="card-title">桌面歌词</h3>
+                <button id="resetDeskPos" class="btn subtle small" type="button">重置位置</button>
+              </div>
+
+              <label class="row row-toggle">
+                <span class="row-text">
+                  <span class="row-title">显示桌面歌词</span>
+                  <span class="row-desc">在桌面上悬浮显示当前歌词</span>
+                </span>
+                <span class="toggle">
+                  <input type="checkbox" id="desk_lyrics" />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+
+              <label class="row row-toggle">
+                <span class="row-text">
+                  <span class="row-title">锁定桌面歌词</span>
+                  <span class="row-desc">锁定后鼠标可穿透歌词，不再响应拖动与悬停操作</span>
+                </span>
+                <span class="toggle">
+                  <input type="checkbox" id="desk_locked" />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">样式</div>
+                  <div class="row-desc">歌词胶囊的外观样式</div>
+                </div>
+                <div class="row-control">
+                  <select id="desk_style" aria-label="样式">
+                    <option value="glass">深色胶囊</option>
+                    <option value="light">浅色胶囊</option>
+                    <option value="outline">白字描边</option>
+                    <option value="color">彩色描边</option>
+                    <option value="plain">无背景</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">颜色</div>
+                  <div class="row-desc">强调色与描边的取色方式</div>
+                </div>
+                <div class="row-control">
+                  <select id="desk_color" aria-label="颜色">
+                    <option value="cover">跟随封面</option>
+                    <option value="accent">主题强调色</option>
+                    <option value="sakura">樱花粉</option>
+                    <option value="coral">珊瑚橙</option>
+                    <option value="lemon">柠檬黄</option>
+                    <option value="mint">薄荷绿</option>
+                    <option value="cyan">青碧</option>
+                    <option value="sky">天空蓝</option>
+                    <option value="grape">葡萄紫</option>
+                    <option value="rose">玫瑰红</option>
+                    <option value="gold">香槟金</option>
+                    <option value="snow">纯白</option>
+                    <option value="custom">自定义…</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row hidden" id="deskCustomRow">
+                <div class="row-text">
+                  <div class="row-title">自定义颜色</div>
+                  <div class="row-desc">选择自定义强调色或描边色</div>
+                </div>
+                <div class="row-control">
+                  <button id="desk_color_custom" class="swatch swatch-custom" type="button" aria-label="自定义颜色"></button>
+                </div>
+              </div>
+
+              <div class="slider-grid">
+                <div class="row row-stack slider-cell">
+                  <div class="row-head">
+                    <div class="row-text">
+                      <div class="row-title">字号</div>
+                      <div class="row-desc">整体缩放比例</div>
+                    </div>
+                    <b id="deskScaleLabel" class="value-badge">100%</b>
+                  </div>
+                  <input id="desk_scale" type="range" min="0.5" max="1.5" step="0.1" aria-label="字号" />
+                </div>
+
+                <div class="row row-stack slider-cell">
+                  <div class="row-head">
+                    <div class="row-text">
+                      <div class="row-title">不透明度</div>
+                      <div class="row-desc">整体透明度</div>
+                    </div>
+                    <b id="deskOpacityLabel" class="value-badge">100%</b>
+                  </div>
+                  <input id="desk_opacity" type="range" min="0.3" max="1" step="0.05" aria-label="不透明度" />
+                </div>
+              </div>
+
+              <details class="expander">
+                <summary class="row expander-head">
+                  <span class="row-text">
+                    <span class="row-title">排版、动效与多行显示</span>
+                    <span class="row-desc">对齐、字体、换行动效、竖排、翻译、音译与下一句预告</span>
+                  </span>
+                  <span class="chevron" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.25 8 10.25l4-4" /></svg>
+                  </span>
+                </summary>
+                <div class="expander-body expander-rows">
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">对齐</div>
+                      <div class="row-desc">歌词文本的对齐方式</div>
+                    </div>
+                    <div class="row-control">
+                      <select id="desk_align" aria-label="对齐">
+                        <option value="left">靠左</option>
+                        <option value="center">居中</option>
+                        <option value="right">靠右</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">字体</div>
+                      <div class="row-desc">歌词显示使用的字体</div>
+                    </div>
+                    <div class="row-control">
+                      <select id="desk_font" aria-label="字体"></select>
+                    </div>
+                  </div>
+
+                  <div class="row sub-row">
+                    <div class="row-text">
+                      <div class="row-title">换行动效</div>
+                      <div class="row-desc">切换到下一句时的过渡动画</div>
+                    </div>
+                    <div class="row-control">
+                      <select id="desk_motion" aria-label="换行动效">
+                        <option value="roll">向上滚阶</option>
+                        <option value="blur">向上模糊淡出</option>
+                        <option value="fade">柔和淡入淡出</option>
+                        <option value="none">无动画</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <label class="row row-toggle sub-row">
+                    <span class="row-text">
+                      <span class="row-title">竖排显示</span>
+                      <span class="row-desc">中文直立、英文侧躺的竖排布局</span>
+                    </span>
+                    <span class="toggle">
+                      <input type="checkbox" id="desk_vertical" />
+                      <span class="toggle-track"></span>
+                    </span>
+                  </label>
+
+                  <label class="row row-toggle sub-row">
+                    <span class="row-text">
+                      <span class="row-title">显示翻译</span>
+                      <span class="row-desc">在原文下方显示中文翻译</span>
+                    </span>
+                    <span class="toggle">
+                      <input type="checkbox" id="desk_trans" />
+                      <span class="toggle-track"></span>
+                    </span>
+                  </label>
+
+                  <label class="row row-toggle sub-row">
+                    <span class="row-text">
+                      <span class="row-title">显示音译</span>
+                      <span class="row-desc">在原文下方显示音译</span>
+                    </span>
+                    <span class="toggle">
+                      <input type="checkbox" id="desk_roman" />
+                      <span class="toggle-track"></span>
+                    </span>
+                  </label>
+
+                  <label class="row row-toggle sub-row">
+                    <span class="row-text">
+                      <span class="row-title">预告下一句</span>
+                      <span class="row-desc">提前显示下一句歌词</span>
+                    </span>
+                    <span class="toggle">
+                      <input type="checkbox" id="desk_next" />
+                      <span class="toggle-track"></span>
+                    </span>
+                  </label>
+                </div>
+              </details>
+            </section>
+          </div>
+        </section>
+
+        <!-- ==================== 来源 ==================== -->
+        <section class="tab-panel hidden" data-panel="source" role="tabpanel">
+          <h2 class="page-title">来源</h2>
+
+          <section class="card">
+            <div class="card-head">
+              <h3 class="card-title">声音与识别</h3>
+              <button id="refreshDevices" class="btn subtle small" type="button">刷新设备</button>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">来源方式</div>
+                <div class="row-desc">直播听歌识别采集系统声音；外部播放器直接读取媒体会话</div>
+              </div>
+              <div class="row-control">
+                <select id="lyric_source" aria-label="来源方式">
+                  <option value="recognize">直播听歌识别</option>
+                  <option value="media">外部播放器</option>
+                  <option value="auto">自动</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row row-stack">
+              <div class="row-text">
+                <div class="row-title">输出设备</div>
+                <div class="row-desc">采集该输出设备正在播放的声音</div>
+              </div>
+              <div class="row-control wide">
+                <select id="device" aria-label="输出设备"></select>
+              </div>
+              <p id="captureError" class="error hidden"></p>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">手动操作</div>
+                <div class="row-desc">立即采样当前声音识别，或重新建立采集流</div>
+              </div>
+              <div class="row-control buttons">
+                <button id="retryBtn" class="btn" type="button">重试采集</button>
+                <button id="recognizeBtn" class="btn accent" type="button">立即识别</button>
+              </div>
+            </div>
+
+            <label class="row row-toggle">
+              <span class="row-text">
+                <span class="row-title">自动识别</span>
+                <span class="row-desc">检测到直播唱歌或音频恢复时自动识别</span>
+              </span>
+              <span class="toggle">
+                <input type="checkbox" id="auto_recognize" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+
+            <label class="row row-toggle">
+              <span class="row-text">
+                <span class="row-title">切歌检测</span>
+                <span class="row-desc">检测到歌曲切换后自动重新识别</span>
+              </span>
+              <span class="toggle">
+                <input type="checkbox" id="switch_detect" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title">识别结果</h3>
+            <div class="row row-result">
+              <div id="resultEmpty" class="empty">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 14.5V5.2l7-1.6v9.1" />
+                  <circle cx="5.8" cy="14.6" r="2.2" />
+                  <circle cx="12.8" cy="13" r="2.2" />
+                </svg>
+                <span>暂无识别结果</span>
+              </div>
+              <div id="resultBody" class="hidden result-body">
+                <div class="track">
+                  <img id="cover" class="cover hidden" alt="" />
+                  <div class="track-info">
+                    <div id="trackTitle" class="track-title"></div>
+                    <div id="trackArtist" class="track-artist"></div>
+                    <div id="trackAlbum" class="track-album"></div>
+                  </div>
+                </div>
+                <div id="lyricPreview" class="lyrics"></div>
+                <div id="lyricMeta" class="hint"></div>
+              </div>
+              <p id="resultMessage" class="error hidden"></p>
+            </div>
+          </section>
+
+          <section class="card">
+            <details class="expander">
+              <summary class="row expander-head">
+                <span class="row-text">
+                  <span class="row-title">采样时长、源顺序与第三方密钥</span>
+                  <span class="row-desc">自定义采样秒数、拖拽调整识别源/歌词源优先级及 ACRCloud / AudD 凭据</span>
+                </span>
+                <span class="chevron" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.25 8 10.25l4-4" /></svg>
+                </span>
+              </summary>
+              <div class="expander-body expander-rows">
+                <div class="row row-stack sub-row">
+                  <div class="row-head">
+                    <div class="row-text">
+                      <div class="row-title">采样时长</div>
+                      <div class="row-desc">每次识别送检的最近音频时长</div>
+                    </div>
+                    <b id="sampleLabel" class="value-badge">6.0s</b>
+                  </div>
+                  <input id="sample_seconds" type="range" min="1.5" max="15" step="0.5" aria-label="采样时长" />
+                </div>
+
+                <div class="row row-stack sub-row">
+                  <div class="row-text">
+                    <div class="row-title">歌词源</div>
+                    <div class="row-desc">拖动左侧把手调整匹配顺序，取消勾选可停用</div>
+                  </div>
+                  <ul id="lyricsSourceList" class="sort-list">
+                    <li class="sort-item" data-key="netease">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="src_netease" data-role="enabled" /> 网易云</label>
+                    </li>
+                    <li class="sort-item" data-key="qq">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="src_qq" data-role="enabled" /> QQ 音乐</label>
+                    </li>
+                    <li class="sort-item" data-key="lrclib">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="src_lrclib" data-role="enabled" /> LRCLIB</label>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="row row-stack sub-row">
+                  <div class="row-text">
+                    <div class="row-title">识别源</div>
+                    <div class="row-desc">按顺序依次尝试识别；ACRCloud 与 AudD 需先填写下方密钥</div>
+                  </div>
+                  <ul id="recognizeSourceList" class="sort-list">
+                    <li class="sort-item" data-key="netease">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="netease_recognize_enabled" /> 网易云</label>
+                    </li>
+                    <li class="sort-item" data-key="shazam">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="shazam_enabled" /> Shazam</label>
+                    </li>
+                    <li class="sort-item" data-key="qq">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="qq_recognize_enabled" /> QQ 音乐</label>
+                    </li>
+                    <li class="sort-item" data-key="acrcloud">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="acrcloud_recognize_enabled" /> ACRCloud</label>
+                    </li>
+                    <li class="sort-item" data-key="audd">
+                      <span class="drag-handle" role="button" tabindex="0" aria-label="拖动调整顺序"></span>
+                      <label class="check"><input type="checkbox" id="audd_recognize_enabled" /> AudD</label>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="row row-stack sub-row">
+                  <div class="row-text">
+                    <div class="row-title">第三方识别凭据</div>
+                    <div class="row-desc">填写后对应识别源才会生效</div>
+                  </div>
+                  <div class="exp-field">
+                    <span class="field-label">ACRCloud Host</span>
+                    <input id="acr_host" type="text" placeholder="identify-cn-north-1.acrcloud.cn" autocomplete="off" />
+                  </div>
+                  <div class="exp-grid">
+                    <div class="exp-field">
+                      <span class="field-label">ACRCloud Access Key</span>
+                      <input id="acr_access_key" type="text" autocomplete="off" />
+                    </div>
+                    <div class="exp-field">
+                      <span class="field-label">ACRCloud Access Secret</span>
+                      <input id="acr_access_secret" type="password" autocomplete="off" />
+                    </div>
+                  </div>
+                  <div class="exp-field">
+                    <span class="field-label">AudD API Token</span>
+                    <input id="audd_token" type="password" autocomplete="off" />
+                  </div>
+                </div>
+              </div>
+            </details>
+          </section>
+        </section>
+
+        <!-- ==================== 常规 ==================== -->
+        <section class="tab-panel hidden" data-panel="general" role="tabpanel">
+          <h2 class="page-title">常规</h2>
+
+          <section class="card">
+            <h3 class="card-title">行为</h3>
+
+            <label class="row row-toggle">
+              <span class="row-text">
+                <span class="row-title">开机自启</span>
+                <span class="row-desc">登录 Windows 后自动在托盘中启动</span>
+              </span>
+              <span class="toggle">
+                <input type="checkbox" id="autostart" />
+                <span class="toggle-track"></span>
+              </span>
+            </label>
+
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">全局快捷键</div>
+                <div class="row-desc">点击输入框后直接按组合键录入，Esc 取消</div>
+              </div>
+              <div class="row-control hotkey-control">
+                <div class="hotkey-capture" id="hotkeyCapture">
+                  <input id="hotkey" type="text" readonly placeholder="点击录入快捷键" aria-label="全局快捷键" autocomplete="off" />
+                </div>
+                <button id="hotkeyClear" class="btn subtle" type="button">清除</button>
+              </div>
+            </div>
+            <p id="hotkeyHint" class="error hidden"></p>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title">关于</h3>
+            <div class="row row-stack about-card">
+              <div class="about-head">
+                <div class="about-name">InlayLyric</div>
+                <div class="about-head-actions">
+                  <span id="aboutBadge" class="about-badge" title="正在检查更新…">
+                    <span id="aboutUpdateArrow" class="about-update-arrow hidden" aria-hidden="true">
+                      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9.5V2.5M3 5.5 6 2.5l3 3" />
+                      </svg>
+                    </span>
+                    <span id="aboutVersion">v1.0.0</span>
+                    <span>· AGPL-3.0</span>
+                  </span>
+                  <button
+                    id="aboutGithub"
+                    class="about-github"
+                    type="button"
+                    title="GitHub：https://github.com/5hmtty/InlayLyric"
+                    aria-label="打开 GitHub 仓库"
+                  >
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <p class="about-desc">
+                基于 Rust 与 Tauri 2 构建的开源任务栏与桌面歌词应用，支持系统音频听歌识曲与外部播放器媒体会话联动。
+              </p>
+              <div class="about-meta">
+                内置字体：Noto Sans SC · 霞鹜文楷（OFL-1.1） · 第三方参考与许可说明见仓库 NOTICE.md
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="color-picker-backdrop hidden" id="colorPickerBackdrop">
+    <div class="color-picker" role="dialog" aria-label="自定义颜色">
+      <div class="cp-preview">
+        <div class="cp-old" id="cpOld"></div>
+        <div class="cp-new" id="cpNew"></div>
+      </div>
+      <label class="cp-row">色相 <input type="range" id="cpHue" class="cp-slider" min="0" max="359" /></label>
+      <label class="cp-row">饱和度 <input type="range" id="cpSat" class="cp-slider" min="0" max="100" /></label>
+      <label class="cp-row">明度 <input type="range" id="cpLight" class="cp-slider" min="0" max="100" /></label>
+      <label class="cp-row">Hex <input type="text" id="cpHex" maxlength="7" spellcheck="false" /></label>
+      <div class="cp-actions">
+        <button type="button" id="cpCancel" class="btn subtle">取消</button>
+        <button type="button" id="cpOk" class="btn accent">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Run unit tests
+        working-directory: src-tauri
+        run: cargo test
+
+      - name: Build and publish Tauri installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: src-tauri
+          tagName: v__VERSION__
+          releaseName: "InlayLyric v__VERSION__"
+          releaseBody: "Windows 安装包（NSIS / MSI）与免安装单文件 exe（需系统已安装 WebView2 Runtime）。下载后默认驻留托盘并在任务栏显示歌词条。"
+          releaseDraft: true
+          prerelease: false
+
+      - name: Build portable single-file exe
+        working-directory: src-tauri
+        run: cargo build --release --locked
+
+      - name: Prepare portable exe
+        shell: pwsh
+        id: portable
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $name = "InlayLyric_${version}_x64_portable.exe"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item src-tauri/target/release/inlaylyric.exe "dist/$name"
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Upload portable exe to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "v${{ steps.portable.outputs.version }}" "dist/InlayLyric_${{ steps.portable.outputs.version }}_x64_portable.exe" --clobber

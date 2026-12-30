@@ -1,0 +1,718 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--family, "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif);
+}
+
+.pill {
+  position: absolute;
+  top: var(--pill-pad-top, 2px);
+  right: var(--pill-pad-x, 3px);
+  bottom: var(--pill-pad-bottom, 4px);
+  left: var(--pill-pad-x, 3px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pill-gap, 8px);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 var(--pill-pad-right, 15px) 0 var(--pill-pad-left, 11px);
+  border-radius: 999px;
+  background-clip: padding-box;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .14s cubic-bezier(.22, 1, .36, 1), box-shadow .12s ease, background .12s ease;
+}
+
+body.no-cover .cover {
+  display: none;
+}
+
+body.no-cover .pill {
+  padding-left: var(--pill-pad-right, 15px);
+}
+
+.cover {
+  position: relative;
+  z-index: 3;
+  width: var(--cover-size, 20px);
+  height: var(--cover-size, 20px);
+  border-radius: var(--cover-radius, 7px);
+  overflow: hidden;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.cover.no-img {
+  background: rgba(255, 255, 255, .1);
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cover-fallback {
+  font-size: calc(var(--cover-size, 20px) * 0.6);
+  line-height: 1;
+  display: none;
+}
+
+.cover img.hidden + .cover-fallback,
+.cover.no-img .cover-fallback {
+  display: block;
+}
+
+.cover img.hidden {
+  display: none;
+}
+
+.text {
+  position: relative;
+  z-index: 3;
+  top: var(--text-optical-shift, 0px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1 1 auto;
+  width: auto;
+  overflow: hidden;
+  line-height: 1.12;
+}
+
+.row {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.main-row {
+  position: relative;
+}
+
+body.center-text .row {
+  display: flex;
+  justify-content: center;
+}
+
+body.center-text .main {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+body.center-text:not(.no-cover) .pill {
+  padding-right: calc(var(--cover-size, 20px) + var(--pill-gap, 8px) + var(--pill-pad-left, 11px));
+}
+
+.main {
+  display: block;
+  width: max-content;
+  font-size: var(--font-size, 15px);
+  font-weight: var(--main-weight, 500);
+  letter-spacing: .01em;
+  line-height: calc(var(--font-size, 15px) * 1.3);
+  white-space: pre;
+  transform: translateX(0);
+  will-change: transform;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 识别动效 overlay：位于胶囊本体与背景伪元素之上、文字之下 */
+.rec-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ceramic-sheen {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+/* ================= 黑玻璃静态底座（实验：orig / a / b / c） ================= */
+body.glass .main {
+  color: var(--glass-text, #F7FAFF);
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, .55);
+}
+
+body.glass.placeholder .main {
+  color: var(--glass-placeholder, rgba(224, 234, 246, .82));
+  font-weight: 400;
+  text-shadow: none;
+}
+
+body.glass .cover-fallback,
+body.glass.placeholder .cover-fallback {
+  color: var(--glass-icon, rgba(224, 234, 246, .8));
+}
+
+body.glass .pill:active {
+  transform: translateY(0.75px) scale(.995);
+  transition-duration: .055s;
+}
+
+body.glass .pill::before {
+  transition: opacity .12s ease;
+}
+
+body.glass .pill:active::before {
+  opacity: .62;
+  transition-duration: .055s;
+}
+
+body.glass[data-glass-base="orig"] .pill {
+  background:
+    linear-gradient(180deg,
+      rgb(90 94 103 / var(--bg-opacity, 1)) 0%,
+      rgb(74 78 88 / var(--bg-opacity, 1)) 22%,
+      rgb(60 64 72 / var(--bg-opacity, 1)) 48%,
+      rgb(40 42 48 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(5 6 8 / var(--bg-opacity, 1)),
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    inset 0 -1px 1px rgba(0, 0, 0, .5);
+}
+
+body.glass[data-glass-base="orig"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  z-index: 0;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, .22) 0%,
+    rgba(255, 255, 255, .10) 16%,
+    rgba(255, 255, 255, 0) 46%,
+    rgba(255, 255, 255, .025) 100%);
+  pointer-events: none;
+}
+
+body.glass[data-glass-base="orig"] .cover.no-img {
+  background: rgba(255, 255, 255, .12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+
+body.glass[data-glass-base="orig"] .pill:active {
+  background:
+    linear-gradient(180deg,
+      rgb(78 82 91 / var(--bg-opacity, 1)) 0%,
+      rgb(64 68 77 / var(--bg-opacity, 1)) 22%,
+      rgb(50 53 61 / var(--bg-opacity, 1)) 48%,
+      rgb(32 34 39 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(4 5 7 / var(--bg-opacity, 1)),
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    inset 0 -1px 1px rgba(0, 0, 0, .5);
+}
+
+/* 底座 A：内嵌微凹槽 */
+body.glass[data-glass-base="a"] .pill {
+  background:
+    radial-gradient(ellipse 96% 120% at 50% 42%, rgba(255, 255, 255, .055) 0%, rgba(255, 255, 255, 0) 58%, rgba(0, 0, 0, .22) 100%),
+    linear-gradient(180deg,
+      rgb(89 94 104 / var(--bg-opacity, 1)) 0%,
+      rgb(70 75 84 / var(--bg-opacity, 1)) 20%,
+      rgb(52 56 64 / var(--bg-opacity, 1)) 52%,
+      rgb(36 39 45 / var(--bg-opacity, 1)) 86%,
+      rgb(28 31 37 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 -1px 0 rgba(30, 32, 42, .16),
+    0 1px 0 rgba(255, 255, 255, .72),
+    0 1px 2px rgba(20, 22, 30, .14),
+    inset 0 0 0 1px rgba(9, 11, 15, .92),
+    inset 0 1.5px 0 rgba(255, 255, 255, .19),
+    inset 0 4px 8px rgba(255, 255, 255, .055),
+    inset 0 -2px 3px rgba(0, 0, 0, .48),
+    inset 0 -6px 10px rgba(0, 0, 0, .24);
+}
+
+body.glass[data-glass-base="a"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .28) 0%, rgba(0, 0, 0, .06) 9%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, .06) 91%, rgba(0, 0, 0, .28) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .04) 22%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, .08) 100%);
+}
+
+body.glass[data-glass-base="a"] .pill:active {
+  background:
+    radial-gradient(ellipse 96% 120% at 50% 48%, rgba(255, 255, 255, .03) 0%, rgba(255, 255, 255, 0) 58%, rgba(0, 0, 0, .30) 100%),
+    linear-gradient(180deg,
+      rgb(76 80 89 / var(--bg-opacity, 1)) 0%,
+      rgb(60 64 73 / var(--bg-opacity, 1)) 22%,
+      rgb(44 48 55 / var(--bg-opacity, 1)) 54%,
+      rgb(31 34 40 / var(--bg-opacity, 1)) 86%,
+      rgb(24 26 32 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 -1px 0 rgba(30, 32, 42, .20),
+    0 1px 0 rgba(255, 255, 255, .52),
+    inset 0 0 0 1px rgba(7, 9, 12, .96),
+    inset 0 1.5px 2px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, .52),
+    inset 0 -6px 10px rgba(0, 0, 0, .28);
+}
+
+body.glass[data-glass-base="a"] .cover.no-img {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .05) 100%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, .26),
+    inset 0 -1px 0 rgba(255, 255, 255, .10),
+    0 0 0 1px rgba(0, 0, 0, .22);
+}
+
+/* 底座 B：弧面深压边（柔化圆弧抗锯齿边缘） */
+body.glass[data-glass-base="b"] .pill {
+  background:
+    radial-gradient(ellipse 92% 114% at 50% 38%, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .01) 54%, rgba(0, 0, 0, .28) 100%),
+    linear-gradient(180deg,
+      rgb(98 103 114 / var(--bg-opacity, 1)) 0%,
+      rgb(78 83 93 / var(--bg-opacity, 1)) 19%,
+      rgb(58 63 72 / var(--bg-opacity, 1)) 50%,
+      rgb(38 41 48 / var(--bg-opacity, 1)) 82%,
+      rgb(29 32 38 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 0 1px rgba(10, 12, 16, .62),
+    0 1px 1.2px rgba(255, 255, 255, .58),
+    0 2px 4px -1px rgba(20, 22, 32, .18),
+    inset 0 0 0.8px 0.8px rgba(8, 10, 14, .88),
+    inset 0 1.2px 1px rgba(255, 255, 255, .20),
+    inset 0 6px 10px -2px rgba(255, 255, 255, .065),
+    inset 0 -2px 4px rgba(0, 0, 0, .50),
+    inset 0 -8px 12px -4px rgba(0, 0, 0, .24),
+    inset 10px 0 14px -6px rgba(0, 0, 0, .28),
+    inset -10px 0 14px -6px rgba(0, 0, 0, .28);
+}
+
+body.glass[data-glass-base="b"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .36) 0%, rgba(0, 0, 0, .09) 10%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 76%, rgba(0, 0, 0, .09) 90%, rgba(0, 0, 0, .36) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, .15) 0%, rgba(255, 255, 255, .05) 18%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, .05) 75%, rgba(255, 255, 255, .04) 100%);
+}
+
+body.glass[data-glass-base="b"] .pill::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 999px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(215, 222, 240, .13) 20%, rgba(215, 222, 240, .16) 50%, rgba(215, 222, 240, .13) 80%, rgba(255, 255, 255, 0) 100%);
+}
+
+body.glass[data-glass-base="b"] .pill:active {
+  background:
+    radial-gradient(ellipse 92% 114% at 50% 46%, rgba(255, 255, 255, .045) 0%, rgba(255, 255, 255, 0) 54%, rgba(0, 0, 0, .34) 100%),
+    linear-gradient(180deg,
+      rgb(84 89 99 / var(--bg-opacity, 1)) 0%,
+      rgb(67 71 80 / var(--bg-opacity, 1)) 20%,
+      rgb(49 53 61 / var(--bg-opacity, 1)) 52%,
+      rgb(33 36 42 / var(--bg-opacity, 1)) 84%,
+      rgb(24 27 32 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 -1px 0 rgba(28, 30, 42, .26),
+    0 1px 0 rgba(255, 255, 255, .56),
+    0 1px 1.5px rgba(16, 18, 26, .18),
+    inset 0 0 0 1px rgba(6, 7, 10, .98),
+    inset 0 1.5px 2.5px rgba(0, 0, 0, .36),
+    inset 0 1px 0 rgba(255, 255, 255, .10),
+    inset 0 -2px 3px rgba(0, 0, 0, .56),
+    inset 10px 0 14px -6px rgba(0, 0, 0, .36),
+    inset -10px 0 14px -6px rgba(0, 0, 0, .36);
+}
+
+body.glass[data-glass-base="b"] .cover.no-img {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .04) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, .35),
+    inset 0 -1px 0 rgba(255, 255, 255, .12),
+    0 0 0 1px rgba(0, 0, 0, .28);
+}
+
+/* 底座 C：微浮凸黑陶瓷（柔化圆弧抗锯齿边缘） */
+body.glass[data-glass-base="c"] .pill {
+  background:
+    radial-gradient(ellipse 90% 108% at 50% 34%, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, .26) 100%),
+    linear-gradient(180deg,
+      rgb(84 89 99 / var(--bg-opacity, 1)) 0%,
+      rgb(67 71 80 / var(--bg-opacity, 1)) 22%,
+      rgb(49 53 61 / var(--bg-opacity, 1)) 56%,
+      rgb(35 38 44 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 0 1px rgba(14, 16, 22, .62),
+    0 2px 4px -1px rgba(24, 26, 36, .28),
+    0 4px 10px -4px rgba(24, 26, 36, .22),
+    0 1px 1.2px rgba(255, 255, 255, .48),
+    inset 0 0 0.8px 0.8px rgba(10, 12, 16, .84),
+    inset 0 1.2px 1px rgba(255, 255, 255, .18),
+    inset 0 4px 7px -2px rgba(255, 255, 255, .07),
+    inset 0 -2px 4px rgba(0, 0, 0, .44),
+    inset 8px 0 12px -6px rgba(0, 0, 0, .26),
+    inset -8px 0 12px -6px rgba(0, 0, 0, .26);
+}
+
+body.glass[data-glass-base="c"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .26) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, .26) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, 0) 58%, rgba(0, 0, 0, .09) 100%);
+}
+
+body.glass[data-glass-base="c"] .pill:active {
+  background:
+    radial-gradient(ellipse 90% 108% at 50% 42%, rgba(255, 255, 255, .04) 0%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, .34) 100%),
+    linear-gradient(180deg,
+      rgb(72 76 85 / var(--bg-opacity, 1)) 0%,
+      rgb(57 61 69 / var(--bg-opacity, 1)) 24%,
+      rgb(42 45 52 / var(--bg-opacity, 1)) 58%,
+      rgb(29 32 38 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 0 0 1px rgba(24, 26, 36, .20),
+    0 1px 2px rgba(20, 22, 32, .24),
+    0 1px 0 rgba(255, 255, 255, .44),
+    inset 0 0 0 1px rgba(8, 10, 14, .94),
+    inset 0 1.5px 2.5px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 -1.5px 3px rgba(0, 0, 0, .50),
+    inset 8px 0 12px -6px rgba(0, 0, 0, .34),
+    inset -8px 0 12px -6px rgba(0, 0, 0, .34);
+}
+
+body.glass[data-glass-base="c"] .cover.no-img {
+  background: rgba(255, 255, 255, .08);
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, .28),
+    inset 0 -1px 0 rgba(255, 255, 255, .10),
+    0 0 0 1px rgba(0, 0, 0, .22);
+}
+
+/* WebGL 不可用时的轻量降级 */
+body.glass.no-webgl.recognizing .pill {
+  animation: glass-breath 1.15s ease-in-out infinite;
+}
+
+@keyframes glass-breath {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 0 1px rgb(5 6 8 / var(--bg-opacity, 1)),
+      inset 0 1px 0 rgba(255, 255, 255, .24),
+      inset 0 -1px 1px rgba(0, 0, 0, .5);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgb(5 6 8 / var(--bg-opacity, 1)),
+      inset 0 0 9px rgba(170, 214, 255, .16),
+      inset 0 1px 0 rgba(255, 255, 255, .42),
+      inset 0 -1px 1px rgba(0, 0, 0, .45);
+  }
+}
+
+/* ================= 白瓷静态本体（实验：orig / opt / raised） ================= */
+body.ceramic[data-ceramic-base="orig"] .pill {
+  background: linear-gradient(180deg,
+    rgb(253 253 252 / var(--bg-opacity, 1)) 0%,
+    rgb(247 247 246 / var(--bg-opacity, 1)) 56%,
+    rgb(241 241 240 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(44, 47, 50, .32),
+    inset 0 1.5px 2.5px rgba(86, 90, 94, .22),
+    inset 0 -1.5px 2px rgba(255, 255, 255, .92),
+    inset 0 0 12px rgba(255, 255, 255, .62);
+}
+
+body.ceramic[data-ceramic-base="orig"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .3) 52%, rgba(255, 255, 255, 0) 100%);
+}
+
+body.ceramic .pill:active {
+  transition-duration: .06s;
+}
+
+body.ceramic[data-ceramic-base="orig"] .pill:active {
+  background: linear-gradient(180deg,
+    rgb(244 244 242 / var(--bg-opacity, 1)) 0%,
+    rgb(238 238 236 / var(--bg-opacity, 1)) 58%,
+    rgb(233 233 231 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(44, 47, 50, .36),
+    inset 0 2.5px 4.5px rgba(68, 72, 78, .30),
+    inset 0 -1px 1.5px rgba(255, 255, 255, .72),
+    inset 0 0 8px rgba(70, 73, 82, .08);
+}
+
+body.ceramic[data-ceramic-base="orig"] .cover.no-img {
+  background: rgba(44, 47, 50, .08);
+  box-shadow: inset 0 1px 1.5px rgba(44, 47, 50, .18), inset 0 -1px 1px rgba(255, 255, 255, .75), 0 0 0 1px rgba(44, 47, 50, .10);
+}
+
+body.ceramic[data-ceramic-base="orig"] .main {
+  color: var(--ceramic-text, #4B4E52);
+}
+
+/* 优化版：内凹温润瓷槽 */
+body.ceramic[data-ceramic-base="opt"] .pill {
+  background:
+    radial-gradient(ellipse 92% 130% at 50% 42%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 58%, rgba(128, 130, 138, .10) 100%),
+    linear-gradient(180deg,
+      rgb(250 250 248 / var(--bg-opacity, 1)) 0%,
+      rgb(245 244 241 / var(--bg-opacity, 1)) 52%,
+      rgb(236 235 231 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 -1px 0 rgba(58, 60, 74, .11),
+    0 1px 0 rgba(255, 255, 255, .78),
+    inset 0 0 0 1px rgba(48, 51, 56, .24),
+    inset 0 2px 3.5px rgba(70, 73, 82, .18),
+    inset 0 5px 10px -4px rgba(70, 73, 82, .07),
+    inset 0 -1.5px 2.5px rgba(255, 255, 255, .94),
+    inset 8px 0 12px -6px rgba(96, 98, 108, .10),
+    inset -8px 0 12px -6px rgba(96, 98, 108, .10);
+  color: #494C50;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .72);
+}
+
+body.ceramic[data-ceramic-base="opt"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, .42) 0%,
+    rgba(255, 255, 255, .08) 26%,
+    rgba(255, 255, 255, 0) 56%,
+    rgba(120, 122, 130, .035) 100%);
+}
+
+body.ceramic[data-ceramic-base="opt"] .pill:active {
+  background:
+    radial-gradient(ellipse 92% 130% at 50% 48%, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 58%, rgba(110, 112, 122, .16) 100%),
+    linear-gradient(180deg,
+      rgb(241 240 237 / var(--bg-opacity, 1)) 0%,
+      rgb(236 235 231 / var(--bg-opacity, 1)) 52%,
+      rgb(229 228 224 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 -1px 0 rgba(58, 60, 74, .14),
+    0 1px 0 rgba(255, 255, 255, .68),
+    inset 0 0 0 1px rgba(48, 51, 56, .30),
+    inset 0 3px 5.5px rgba(58, 61, 70, .27),
+    inset 0 7px 12px -4px rgba(58, 61, 70, .12),
+    inset 0 -1px 1.5px rgba(255, 255, 255, .72),
+    inset 10px 0 14px -6px rgba(80, 82, 92, .16),
+    inset -10px 0 14px -6px rgba(80, 82, 92, .16);
+}
+
+body.ceramic[data-ceramic-base="opt"] .cover.no-img {
+  background: linear-gradient(145deg, #e5e4e0 0%, #f4f3f0 50%, #dddbd6 100%);
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(52, 54, 62, .20),
+    inset 0 -1px 1px rgba(255, 255, 255, .92),
+    0 1px 0 rgba(255, 255, 255, .85),
+    0 0 0 1px rgba(48, 51, 56, .10);
+  color: #61656b;
+}
+
+body.ceramic[data-ceramic-base="opt"] .cover.has-img {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .82);
+}
+
+body.ceramic[data-ceramic-base="opt"] .cover.has-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 2px rgba(44, 47, 52, .16),
+    inset 0 0 0 1px rgba(44, 47, 52, .09);
+}
+
+body.ceramic[data-ceramic-base="opt"] .main {
+  color: var(--ceramic-text, #494C50);
+}
+
+/* 备选：微凸素瓷按键 */
+body.ceramic[data-ceramic-base="raised"] .pill {
+  background:
+    radial-gradient(ellipse 88% 120% at 50% 34%, rgba(255, 255, 255, .72) 0%, rgba(255, 255, 255, .10) 56%, rgba(128, 130, 140, .12) 100%),
+    linear-gradient(180deg,
+      rgb(255 255 255 / var(--bg-opacity, 1)) 0%,
+      rgb(245 244 241 / var(--bg-opacity, 1)) 56%,
+      rgb(231 230 226 / var(--bg-opacity, 1)) 100%);
+  box-shadow:
+    0 0 0 1px rgba(48, 51, 58, .16),
+    0 2px 4px -1px rgba(48, 50, 62, .18),
+    0 1px 0 rgba(255, 255, 255, .82),
+    inset 0 1.5px 0 rgba(255, 255, 255, .96),
+    inset 0 -2px 3px rgba(96, 98, 108, .12),
+    inset 6px 0 10px -6px rgba(96, 98, 108, .08),
+    inset -6px 0 10px -6px rgba(96, 98, 108, .08);
+  color: #494C50;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .72);
+}
+
+body.ceramic[data-ceramic-base="raised"] .cover.no-img {
+  background: linear-gradient(145deg, #e5e4e0 0%, #f4f3f0 50%, #dddbd6 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(52, 54, 62, .18),
+    inset 0 -1px 1px rgba(255, 255, 255, .92),
+    0 0 0 1px rgba(48, 51, 56, .09);
+  color: #61656b;
+}
+
+body.ceramic[data-ceramic-base="raised"] .cover.has-img {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: none;
+}
+
+body.ceramic[data-ceramic-base="raised"] .cover.has-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 2px rgba(44, 47, 52, .16),
+    inset 0 0 0 1px rgba(44, 47, 52, .09);
+}
+
+body.ceramic[data-ceramic-base="raised"] .main {
+  color: var(--ceramic-text, #494C50);
+}
+
+body.ceramic.placeholder .main {
+  color: var(--ceramic-placeholder, #5E5B55);
+  font-weight: 400;
+}
+
+body.ceramic .cover-fallback {
+  color: var(--ceramic-icon, #76797D);
+}
+
+/* ================= 白瓷识曲动效（实验：text / sheen） ================= */
+body.ceramic.recognizing[data-ceramic-rec="text"] .main {
+  color: transparent;
+  text-shadow: none;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image:
+    linear-gradient(112deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(182, 188, 197, .42) 46%,
+      rgba(202, 208, 216, .84) 50%,
+      rgba(182, 188, 197, .42) 54%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(255, 255, 255, 0) 100%),
+    linear-gradient(var(--ceramic-text, #4B4E52), var(--ceramic-text, #4B4E52));
+  background-size: 220% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0, 0 0;
+  animation: ceramic-text-glint 3.2s cubic-bezier(.38, 0, .28, 1) infinite;
+}
+
+@keyframes ceramic-text-glint {
+  0%, 10% { background-position: 100% 0, 0 0; }
+  74%, 100% { background-position: 0% 0, 0 0; }
+}
+
+body.ceramic.recognizing[data-ceramic-rec="text"] .cover.no-img {
+  animation: ceramic-cover-glaze 3.2s ease-in-out infinite;
+}
+
+@keyframes ceramic-cover-glaze {
+  0%, 4% { color: #63676d; filter: brightness(1); }
+  16% { color: #9aa0a8; filter: brightness(1.04); }
+  34%, 100% { color: #63676d; filter: brightness(1); }
+}
+
+body.ceramic.recognizing[data-ceramic-rec="sheen"] .ceramic-sheen {
+  display: block;
+}
+
+body.ceramic.recognizing[data-ceramic-rec="sheen"] .ceramic-sheen::before {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  width: 100%;
+  background: linear-gradient(108deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0) 36%,
+    rgba(255, 255, 255, .22) 44%,
+    rgba(255, 255, 255, .58) 50%,
+    rgba(255, 255, 255, .22) 56%,
+    rgba(255, 255, 255, 0) 64%,
+    rgba(255, 255, 255, 0) 100%);
+  transform: translate3d(-65%, 0, 0);
+  animation: ceramic-sheen 3.2s cubic-bezier(.36, 0, .26, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes ceramic-sheen {
+  0%, 8% { transform: translate3d(-65%, 0, 0); opacity: 0; }
+  16% { opacity: 1; }
+  68% { transform: translate3d(65%, 0, 0); opacity: 1; }
+  78%, 100% { transform: translate3d(85%, 0, 0); opacity: 0; }
+}

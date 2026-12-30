@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InlayLyric 任务栏歌词</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="taskbar.css" />
+</head>
+<body class="glass placeholder" data-glass-base="orig" data-glass-rec="rich" data-ceramic-base="orig" data-ceramic-rec="text">
+  <div id="pill" class="pill" aria-label="任务栏歌词">
+    <div id="cover" class="cover">
+      <img id="coverImg" alt="" />
+      <span id="coverFallback" class="cover-fallback">♪</span>
+    </div>
+    <div id="text" class="text">
+      <div id="mainRow" class="row main-row"><span id="main" class="main">点击识别歌曲</span></div>
+    </div>
+    <canvas id="recGl" class="rec-gl" aria-hidden="true"></canvas>
+    <span id="ceramicSheen" class="ceramic-sheen" aria-hidden="true"></span>
+  </div>
+  <script src="taskbar.js"></script>
+</body>
+</html>
